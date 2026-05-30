@@ -1,0 +1,6 @@
+pypdf==4.3.1
+langchain-text-splitters==0.3.0
+qdrant-client==1.10.1
+ollama==0.3.3
+hypothesis==6.112.0
+pytest==8.3.3
