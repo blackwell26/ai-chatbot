@@ -1,0 +1,41 @@
+{
+  "title": "AI Chatbot",
+  "uid": "chatbot-main",
+  "schemaVersion": 38,
+  "panels": [
+    {
+      "title": "Request Rate",
+      "type": "graph",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [{"expr": "sum(rate(chatbot_requests_total[1m]))", "legendFormat": "req/s"}]
+    },
+    {
+      "title": "Error Rate",
+      "type": "graph",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [{"expr": "sum(rate(chatbot_requests_total{status_code=~'5..'}[1m])) / sum(rate(chatbot_requests_total[1m]))", "legendFormat": "error rate"}]
+    },
+    {
+      "title": "Latency p50/p95/p99",
+      "type": "graph",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "histogram_quantile(0.50, sum(rate(chatbot_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p50"},
+        {"expr": "histogram_quantile(0.95, sum(rate(chatbot_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p95"},
+        {"expr": "histogram_quantile(0.99, sum(rate(chatbot_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p99"}
+      ]
+    },
+    {
+      "title": "Active Sessions",
+      "type": "stat",
+      "gridPos": {"x": 12, "y": 8, "w": 6, "h": 4},
+      "targets": [{"expr": "chatbot_active_sessions", "legendFormat": "sessions"}]
+    },
+    {
+      "title": "RAG Retrieval Latency p95",
+      "type": "stat",
+      "gridPos": {"x": 18, "y": 8, "w": 6, "h": 4},
+      "targets": [{"expr": "histogram_quantile(0.95, sum(rate(chatbot_rag_retrieval_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p95"}]
+    }
+  ]
+}

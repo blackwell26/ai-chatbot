@@ -1,0 +1,27 @@
+groups:
+  - name: chatbot_alerts
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(chatbot_requests_total{status_code=~"5.."}[5m]))
+            / sum(rate(chatbot_requests_total[5m]))
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate detected"
+          description: "More than 5% of requests are returning 5xx status codes."
+
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(chatbot_request_duration_seconds_bucket{endpoint="/api/v1/chat"}[5m])) by (le)
+          ) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 latency on /api/v1/chat"
+          description: "p95 latency exceeds 10 seconds on the chat endpoint."
