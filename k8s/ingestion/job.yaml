@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ingestion
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: ingestion
+          image: ingestion:latest
+          args:
+            - "--input-dir=/documents"
+            - "--qdrant-url=http://vector-db:6333"
+          envFrom:
+            - configMapRef:
+                name: ingestion-config
+          volumeMounts:
+            - name: documents
+              mountPath: /documents
+              readOnly: true
+      volumes:
+        - name: documents
+          persistentVolumeClaim:
+            claimName: documents-pvc
